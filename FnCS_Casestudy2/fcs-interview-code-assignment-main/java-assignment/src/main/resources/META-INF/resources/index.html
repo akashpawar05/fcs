@@ -2,10 +2,10 @@
 <html>
 <head>
     <meta charset="utf-8"/>
-    <title>Hibernate ORM with Panache quickstart - Quarkus</title>
+    <title>Warehouse Management System</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/wingcss/0.1.8/wing.min.css"/>
     <style>
-        input[type=number] {
+        input[type=number], input[type=text] {
             width: 100%;
             padding: 12px 20px;
             margin: 8px 0;
@@ -18,54 +18,84 @@
             outline: 0;
             font-family: 'Open Sans', serif;
         }
+        .tab-button {
+            background-color: #f1f1f1;
+            border: none;
+            outline: none;
+            padding: 14px 16px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 17px;
+            width: 33%;
+        }
+        .tab-button.active {
+            background-color: #ccc;
+        }
+        .section-header {
+            margin-top: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        .alert {
+            padding: 10px;
+            background-color: #f44336;
+            color: white;
+            margin-bottom: 15px;
+        }
+        .success {
+            padding: 10px;
+            background-color: #4CAF50;
+            color: white;
+            margin-bottom: 15px;
+        }
     </style>
     <!-- Load AngularJS -->
     <script src="//ajax.googleapis.com/ajax/libs/angularjs/1.4.8/angular.min.js"></script>
     <script type="text/javascript">
-      var app = angular.module("ProductManagement", []);
+      var app = angular.module("ManagementApp", []);
 
-      //Controller Part
+      app.controller("MainController", function($scope) {
+          $scope.currentTab = 'products';
+          $scope.setTab = function(tab) {
+              $scope.currentTab = tab;
+          };
+          $scope.isTab = function(tab) {
+              return $scope.currentTab === tab;
+          };
+      });
+
+      // --- PRODUCT CONTROLLER ---
       app.controller("ProductManagementController", function ($scope, $http) {
-
-        //Initialize page with default data which is blank in this example
         $scope.products = [];
+        $scope.form = { id: -1, name: "", description: "", price: 0.0, stock: 0 };
+        $scope.message = "";
+        $scope.error = "";
 
-        $scope.form = {
-          id: -1,
-          name: ""
-        };
-
-        //Now load the data from server
         _refreshPageData();
 
-        //HTTP POST/PUT methods for add/edit products
         $scope.update = function () {
-          var method = "";
-          var url = "";
-          var data = {};
-          if ($scope.form.id == -1) {
-            //Id is absent so add products - POST operation
-            method = "POST";
-            url = '/product';
-            data.name = $scope.form.name;
-          } else {
-            //If Id is present, it's edit operation - PUT operation
+          var method = "POST";
+          var url = '/product';
+          var data = {
+              name: $scope.form.name,
+              description: $scope.form.description,
+              price: $scope.form.price,
+              stock: $scope.form.stock
+          };
+
+          if ($scope.form.id != -1) {
             method = "PUT";
             url = '/product/' + $scope.form.id;
-            data.name = $scope.form.name;
+            data.id = $scope.form.id;
           }
 
           $http({
             method: method,
             url: url,
             data: angular.toJson(data),
-            headers: {
-              'Content-Type': 'application/json'
-            }
+            headers: { 'Content-Type': 'application/json' }
           }).then(_success, _error);
         };
 
-        //HTTP DELETE- delete product by id
         $scope.remove = function (product) {
           $http({
             method: 'DELETE',
@@ -73,80 +103,346 @@
           }).then(_success, _error);
         };
 
-        //In case of edit products, populate form with product data
         $scope.edit = function (product) {
-          $scope.form.name = product.name;
-          $scope.form.id = product.id;
+          $scope.form = angular.copy(product);
         };
 
-          /* Private Methods */
-        //HTTP GET- get all products collection
         function _refreshPageData() {
-          $http({
-            method: 'GET',
-            url: '/product'
-          }).then(function successCallback(response) {
+          $http.get('/product').then(function(response) {
             $scope.products = response.data;
-          }, function errorCallback(response) {
-            console.log(response.statusText);
-          });
+          }, function(response) { console.log(response); });
         }
 
         function _success(response) {
           _refreshPageData();
-          _clearForm()
+          _clearForm();
+          $scope.message = "Operation successful!";
+          $scope.error = "";
         }
 
         function _error(response) {
-          alert(response.data.message || response.statusText);
+          $scope.error = response.data.error || response.data.message || "Error occurred";
+          $scope.message = "";
         }
 
-        //Clear the form
         function _clearForm() {
-          $scope.form.name = "";
-          $scope.form.id = -1;
+          $scope.form = { id: -1, name: "", description: "", price: 0.0, stock: 0 };
+        }
+      });
+
+      // --- STORE CONTROLLER ---
+      app.controller("StoreManagementController", function ($scope, $http) {
+        $scope.stores = [];
+        $scope.form = { id: -1, name: "", quantityProductsInStock: 0 };
+        $scope.message = "";
+        $scope.error = "";
+
+        _refreshPageData();
+
+        $scope.update = function () {
+          var method = "POST";
+          var url = '/store';
+          var data = {
+              name: $scope.form.name,
+              quantityProductsInStock: $scope.form.quantityProductsInStock
+          };
+
+          if ($scope.form.id != -1) {
+            method = "PUT";
+            url = '/store/' + $scope.form.id;
+            data.id = $scope.form.id;
+          }
+
+          $http({
+            method: method,
+            url: url,
+            data: angular.toJson(data),
+            headers: { 'Content-Type': 'application/json' }
+          }).then(_success, _error);
+        };
+
+        $scope.remove = function (store) {
+          $http({
+            method: 'DELETE',
+            url: '/store/' + store.id
+          }).then(_success, _error);
+        };
+
+        $scope.edit = function (store) {
+          $scope.form = angular.copy(store);
+        };
+
+        function _refreshPageData() {
+          $http.get('/store').then(function(response) {
+            $scope.stores = response.data;
+          }, function(response) { console.log(response); });
+        }
+
+        function _success(response) {
+          _refreshPageData();
+          _clearForm();
+          $scope.message = "Operation successful!";
+          $scope.error = "";
+        }
+
+        function _error(response) {
+            $scope.error = response.data.error || response.data.message || "Error occurred";
+            $scope.message = "";
+        }
+
+        function _clearForm() {
+          $scope.form = { id: -1, name: "", quantityProductsInStock: 0 };
+        }
+      });
+
+      // --- WAREHOUSE CONTROLLER ---
+      app.controller("WarehouseManagementController", function ($scope, $http) {
+        $scope.warehouses = [];
+        $scope.form = { businessUnitCode: "", location: "", capacity: 0, stock: 0 };
+        $scope.isReplaceMode = false;
+        $scope.targetBuc = "";
+        $scope.message = "";
+        $scope.error = "";
+
+        _refreshPageData();
+
+        $scope.createOrReplace = function () {
+            var data = {
+                businessUnitCode: $scope.form.businessUnitCode,
+                location: $scope.form.location,
+                capacity: $scope.form.capacity,
+                stock: $scope.form.stock
+            };
+
+            if ($scope.isReplaceMode) {
+                // Replace Logic
+                $http({
+                    method: 'PUT',
+                    url: '/warehouse/' + $scope.targetBuc + '/replace',
+                    data: angular.toJson(data),
+                    headers: { 'Content-Type': 'application/json' }
+                }).then(_success, _error);
+            } else {
+                // Create Logic
+                $http({
+                    method: 'POST',
+                    url: '/warehouse',
+                    data: angular.toJson(data),
+                    headers: { 'Content-Type': 'application/json' }
+                }).then(_success, _error);
+            }
+        };
+
+        $scope.archive = function (warehouse) {
+          if(!confirm("Are you sure you want to archive warehouse " + warehouse.businessUnitCode + "?")) return;
+          $http({
+            method: 'DELETE',
+            url: '/warehouse/' + warehouse.businessUnitCode
+          }).then(_success, _error);
+        };
+
+        $scope.initReplace = function (warehouse) {
+            $scope.isReplaceMode = true;
+            $scope.targetBuc = warehouse.businessUnitCode;
+            // Pre-fill with existing data to make it easier, but user must change what's needed
+            // Note: BUC must match for replace? No, usually replace creates a "new" physical warehouse for the same BUC, 
+            // but the API impl says: "This endpoint archives the old warehouse and creates a new one with the same businessUnitCode".
+            // So BUC stays same.
+            $scope.form = {
+                businessUnitCode: warehouse.businessUnitCode,
+                location: warehouse.location,
+                capacity: warehouse.capacity,
+                stock: warehouse.stock
+            };
+            window.scrollTo(0, 0);
+            $scope.message = "Replacing Warehouse " + warehouse.businessUnitCode + ". Adjust details and click Replace.";
+        };
+
+        $scope.cancelReplace = function() {
+            _clearForm();
+            $scope.message = "Replace cancelled.";
+        };
+
+        function _refreshPageData() {
+          $http.get('/warehouse').then(function(response) {
+            $scope.warehouses = response.data;
+          }, function(response) { console.log(response); });
+        }
+
+        function _success(response) {
+          _refreshPageData();
+          _clearForm();
+          $scope.message = "Operation successful!";
+          $scope.error = "";
+        }
+
+        function _error(response) {
+            $scope.error = response.data.error || response.data.message || "Error occurred";
+            $scope.message = "";
+        }
+
+        function _clearForm() {
+          $scope.form = { businessUnitCode: "", location: "", capacity: 0, stock: 0 };
+          $scope.isReplaceMode = false;
+          $scope.targetBuc = "";
         }
       });
     </script>
 </head>
-<body ng-app="ProductManagement" ng-controller="ProductManagementController">
+<body ng-app="ManagementApp" ng-controller="MainController">
 
 <div class="container">
-    <h1>Java Code Assignment</h1>
-    <p>This application demonstrates how a Quarkus application implements a CRUD endpoint to manage products using Hibernate ORM with Panache.
-        This management interface invokes the CRUD service endpoint, which interacts with a database using JPA and several other well known libraries.
-    </p>
+    <h1>Warehouse Management System</h1>
+    <p>Manage Products, Stores, and Warehouses.</p>
 
-    <h3>Add/Edit an Product to the Warehouse</h3>
-    <form ng-submit="update()">
-        <div class="row">
-            <div class="col-6"><input type="text" placeholder="Name" ng-model="form.name" size="60"/></div>
-        </div>
-        <input type="submit" value="Save"/>
-    </form>
-
-    <h3>Product List</h3>
-    <div class="row">
-        <div class="col-2">Name</div>
-    </div>
-    <div class="row" ng-repeat="product in products">
-        <div class="col-2">{{ product.name }}</div>
-        <div class="col-8"><a ng-click="edit( product )" class="btn">Edit</a> <a ng-click="remove( product )" class="btn">Remove</a>
-        </div>
+    <!-- TABS -->
+    <div style="width: 100%; margin-bottom: 20px;">
+        <button class="tab-button" ng-class="{active: isTab('products')}" ng-click="setTab('products')">Products</button>
+        <button class="tab-button" ng-class="{active: isTab('stores')}" ng-click="setTab('stores')">Stores</button>
+        <button class="tab-button" ng-class="{active: isTab('warehouses')}" ng-click="setTab('warehouses')">Warehouses</button>
     </div>
 
-    <p>Behind the scenes, we have:
-        <ul>
-            <li>Hibernate ORM with Panache taking care of all CRUD operations</li>
-            <li>RESTEasy powering the REST API</li>
-            <li>ArC, a CDI based dependency injection framework</li>
-            <li>the Narayana Transaction Manager coordinating all transactions</li>
-            <li>Agroal, the high performance Datasource implementation</li>
-            <li>Infinispan used as Hibernate 2nd level caching: enabled on both entities and queries</li>
-            <li>The Undertow webserver</li>
-            <li>Some magic bytecode generation plugged in the compiler...</li>
-        </ul>
-    </p>
+    <!-- PRODUCTS SECTION -->
+    <div ng-show="isTab('products')" ng-controller="ProductManagementController">
+        <h3 class="section-header">Product Management</h3>
+        <div ng-show="message" class="success">{{message}}</div>
+        <div ng-show="error" class="alert">{{error}}</div>
+
+        <form ng-submit="update()">
+            <div class="row">
+                <div class="col-6">
+                    <label>Name</label>
+                    <input type="text" ng-model="form.name" required placeholder="Product Name"/>
+                </div>
+                <div class="col-6">
+                    <label>Description</label>
+                    <input type="text" ng-model="form.description" placeholder="Description"/>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-6">
+                    <label>Price</label>
+                    <input type="number" step="0.01" ng-model="form.price" placeholder="0.00"/>
+                </div>
+                <div class="col-6">
+                    <label>Stock</label>
+                    <input type="number" ng-model="form.stock" placeholder="0"/>
+                </div>
+            </div>
+            <input type="submit" value="{{ form.id == -1 ? 'Add Product' : 'Update Product' }}" class="btn-primary"/>
+            <button type="button" ng-click="form.id = -1; form.name=''; form.description=''; form.price=0; form.stock=0" ng-show="form.id != -1">Cancel Edit</button>
+        </form>
+
+        <h4>Existing Products</h4>
+        <div class="row" style="font-weight: bold; border-bottom: 1px solid #ccc;">
+            <div class="col-3">Name</div>
+            <div class="col-3">Description</div>
+            <div class="col-2">Price</div>
+            <div class="col-2">Stock</div>
+            <div class="col-2">Actions</div>
+        </div>
+        <div class="row" ng-repeat="product in products" style="border-bottom: 1px solid #eee; padding: 5px 0;">
+            <div class="col-3">{{ product.name }}</div>
+            <div class="col-3">{{ product.description }}</div>
+            <div class="col-2">{{ product.price }}</div>
+            <div class="col-2">{{ product.stock }}</div>
+            <div class="col-2">
+                <a ng-click="edit(product)" class="btn" style="cursor:pointer; color: blue;">Edit</a> 
+                <a ng-click="remove(product)" class="btn" style="cursor:pointer; color: red;">Remove</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- STORES SECTION -->
+    <div ng-show="isTab('stores')" ng-controller="StoreManagementController">
+        <h3 class="section-header">Store Management</h3>
+        <div ng-show="message" class="success">{{message}}</div>
+        <div ng-show="error" class="alert">{{error}}</div>
+
+        <form ng-submit="update()">
+            <div class="row">
+                <div class="col-6">
+                    <label>Name</label>
+                    <input type="text" ng-model="form.name" required placeholder="Store Name"/>
+                </div>
+                <div class="col-6">
+                    <label>Quantity In Stock</label>
+                    <input type="number" ng-model="form.quantityProductsInStock" placeholder="0"/>
+                </div>
+            </div>
+            <input type="submit" value="{{ form.id == -1 ? 'Add Store' : 'Update Store' }}" class="btn-primary"/>
+            <button type="button" ng-click="form.id = -1; form.name=''; form.quantityProductsInStock=0" ng-show="form.id != -1">Cancel Edit</button>
+        </form>
+
+        <h4>Existing Stores</h4>
+        <div class="row" style="font-weight: bold; border-bottom: 1px solid #ccc;">
+            <div class="col-4">Name</div>
+            <div class="col-4">Stock</div>
+            <div class="col-4">Actions</div>
+        </div>
+        <div class="row" ng-repeat="store in stores" style="border-bottom: 1px solid #eee; padding: 5px 0;">
+            <div class="col-4">{{ store.name }}</div>
+            <div class="col-4">{{ store.quantityProductsInStock }}</div>
+            <div class="col-4">
+                <a ng-click="edit(store)" class="btn" style="cursor:pointer; color: blue;">Edit</a>
+                <a ng-click="remove(store)" class="btn" style="cursor:pointer; color: red;">Remove</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- WAREHOUSES SECTION -->
+    <div ng-show="isTab('warehouses')" ng-controller="WarehouseManagementController">
+        <h3 class="section-header">Warehouse Management</h3>
+        <div ng-show="message" class="success">{{message}}</div>
+        <div ng-show="error" class="alert">{{error}}</div>
+
+        <div ng-show="isReplaceMode" style="background-color: #fff3cd; padding: 10px; border: 1px solid #ffeeba;">
+            <strong>Replace Mode:</strong> You are replacing warehouse {{targetBuc}}. Validations regarding stock transition will apply.
+        </div>
+
+        <form ng-submit="createOrReplace()">
+            <div class="row">
+                <div class="col-3">
+                    <label>Business Unit Code</label>
+                    <input type="text" ng-model="form.businessUnitCode" required placeholder="Ex: WH-001" ng-disabled="isReplaceMode"/>
+                </div>
+                <div class="col-3">
+                    <label>Location</label>
+                    <input type="text" ng-model="form.location" required placeholder="Ex: New York"/>
+                </div>
+                <div class="col-3">
+                    <label>Capacity</label>
+                    <input type="number" ng-model="form.capacity" required placeholder="1000"/>
+                </div>
+                <div class="col-3">
+                    <label>Stock</label>
+                    <input type="number" ng-model="form.stock" required placeholder="0"/>
+                </div>
+            </div>
+            <input type="submit" value="{{ isReplaceMode ? 'Replace Warehouse' : 'Create Warehouse' }}" class="btn-primary"/>
+            <button type="button" ng-click="cancelReplace()" ng-show="isReplaceMode">Cancel Replace</button>
+        </form>
+
+        <h4>Existing Warehouses</h4>
+        <div class="row" style="font-weight: bold; border-bottom: 1px solid #ccc;">
+            <div class="col-3">BUC</div>
+            <div class="col-3">Location</div>
+            <div class="col-2">Capacity</div>
+            <div class="col-2">Stock</div>
+            <div class="col-2">Actions</div>
+        </div>
+        <div class="row" ng-repeat="warehouse in warehouses" style="border-bottom: 1px solid #eee; padding: 5px 0;">
+            <div class="col-3">{{ warehouse.businessUnitCode }}</div>
+            <div class="col-3">{{ warehouse.location }}</div>
+            <div class="col-2">{{ warehouse.capacity }}</div>
+            <div class="col-2">{{ warehouse.stock }}</div>
+            <div class="col-2">
+                <a ng-click="initReplace(warehouse)" class="btn" style="cursor:pointer; color: blue;">Replace</a>
+                <a ng-click="archive(warehouse)" class="btn" style="cursor:pointer; color: red;">Archive</a>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 </body>

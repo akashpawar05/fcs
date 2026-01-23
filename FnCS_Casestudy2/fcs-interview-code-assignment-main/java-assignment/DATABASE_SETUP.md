@@ -132,7 +132,7 @@ export DB_PASSWORD=postgres
 
 ```bash
 # Production
-export DB_HOST=your-db-host.com
+export DB_HOST=localhost
 export DB_PORT=5432
 export DB_USERNAME=your_username
 export DB_PASSWORD=your_password
