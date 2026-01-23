@@ -4,20 +4,9 @@
 
 This document provides a comprehensive summary of all code changes, implementations, and improvements made to the Warehouse Management System as part of the FnCS case study assignment.
 
-## 📋 Table of Contents
-
-- [Assignment Tasks Completed](#assignment-tasks-completed)
-- [Architecture & Design Patterns](#architecture--design-patterns)
-- [Key Features Implemented](#key-features-implemented)
-- [Code Quality & Best Practices](#code-quality--best-practices)
-- [Testing Strategy](#testing-strategy)
-- [How to Run](#how-to-run)
-- [API Documentation](#api-documentation)
-- [Challenges & Solutions](#challenges--solutions)
-
 ---
 
-## ✅ Assignment Tasks Completed
+## Assignment Tasks Completed
 
 ### Task 1: Location Gateway Implementation ✓
 **Status:** COMPLETED
@@ -95,11 +84,11 @@ This document provides a comprehensive summary of all code changes, implementati
 - `src/main/java/com/fulfilment/application/monolith/warehouses/domain/usecases/CreateWarehouseUseCase.java`
 
 **Business Rules Enforced:**
-1. ✅ **Business Unit Code Verification** - Ensures uniqueness
-2. ✅ **Location Validation** - Confirms location exists
-3. ✅ **Warehouse Creation Feasibility** - Checks max warehouse limit
-4. ✅ **Capacity Validation** - Ensures capacity doesn't exceed location max
-5. ✅ **Stock Validation** - Validates stock doesn't exceed capacity
+1.  **Business Unit Code Verification** - Ensures uniqueness
+2.  **Location Validation** - Confirms location exists
+3.  **Warehouse Creation Feasibility** - Checks max warehouse limit
+4.  **Capacity Validation** - Ensures capacity doesn't exceed location max
+5.  **Stock Validation** - Validates stock doesn't exceed capacity
 
 **Validation Flow:**
 ```
@@ -114,9 +103,9 @@ Input Validation → Business Unit Code Check → Location Validation
 - `src/main/java/com/fulfilment/application/monolith/warehouses/domain/usecases/ReplaceWarehouseUseCase.java`
 
 **Business Rules Enforced:**
-1. ✅ **Capacity Accommodation** - New warehouse capacity ≥ old warehouse stock
-2. ✅ **Stock Matching** - New warehouse stock = old warehouse stock
-3. ✅ **Business Unit Code Reuse** - Maintains historical continuity
+1.  **Capacity Accommodation** - New warehouse capacity ≥ old warehouse stock
+2.  **Stock Matching** - New warehouse stock = old warehouse stock
+3.  **Business Unit Code Reuse** - Maintains historical continuity
 
 **Replacement Process:**
 1. Find existing warehouse
@@ -205,18 +194,6 @@ Input Validation → Business Unit Code Check → Location Validation
 - Field-level validation errors
 - Error codes for client-side handling
 
-**Error Response Format:**
-```json
-{
-  "timestamp": "2026-01-23T00:20:00",
-  "status": 404,
-  "error": "Not Found",
-  "message": "Warehouse not found with businessUnitCode: WH-001",
-  "errorCode": "RESOURCE_NOT_FOUND",
-  "resourceType": "Warehouse",
-  "identifier": "businessUnitCode",
-  "identifierValue": "WH-001"
-}
 ```
 
 ### 2. Comprehensive Logging
@@ -256,15 +233,15 @@ LOGGER.infof("Successfully created warehouse: %s at location: %s",
 
 ---
 
-## 💻 Code Quality & Best Practices
+## Code Quality & Best Practices
 
 ### 1. Comprehensive JavaDoc Documentation
 
 **Coverage:**
-- ✅ All public classes
-- ✅ All public methods
-- ✅ All interfaces
-- ✅ Complex private methods
+- All public classes
+- All public methods
+- All interfaces
+- Complex private methods
 
 **Documentation Includes:**
 - Purpose and responsibility
@@ -275,37 +252,17 @@ LOGGER.infof("Successfully created warehouse: %s at location: %s",
 - Thread safety information
 - Time complexity (where relevant)
 
-**Example:**
-```java
-/**
- * Use case for creating a new warehouse.
- * 
- * <p>This use case implements all business rules and validations required for
- * warehouse creation as specified in the requirements:</p>
- * 
- * <p><b>Business Rules Enforced:</b></p>
- * <ul>
- *   <li><b>Business Unit Code Verification:</b> Ensures the business unit code doesn't already exist</li>
- *   <li><b>Location Validation:</b> Confirms the warehouse location is valid and exists</li>
- *   ...
- * </ul>
- * 
- * @author Warehouse Management System
- * @version 1.0
- * @since 2026-01-23
- */
-```
 
 ### 2. Clean Code Principles
 
 **Applied:**
-- ✅ Single Responsibility Principle
-- ✅ Dependency Inversion Principle
-- ✅ Interface Segregation
-- ✅ DRY (Don't Repeat Yourself)
-- ✅ Meaningful naming conventions
-- ✅ Small, focused methods
-- ✅ Proper error handling
+-  Single Responsibility Principle
+-  Dependency Inversion Principle
+-  Interface Segregation
+-  DRY (Don't Repeat Yourself)
+-  Meaningful naming conventions
+-  Small, focused methods
+-  Proper error handling
 
 ### 3. Decoupled Architecture
 
@@ -328,7 +285,7 @@ LOGGER.infof("Successfully created warehouse: %s at location: %s",
 - Quarkus Arc (CDI events)
 
 **JaCoCo Configuration:**
-- Instruction coverage: 85% minimum
+- Instruction coverage: 80% minimum
 - Branch coverage: 80% minimum
 - Automatic report generation
 
@@ -363,47 +320,11 @@ LOGGER.infof("Successfully created warehouse: %s at location: %s",
 - Transaction management
 - Event handling
 
-### Code Coverage Tool
 
-**JaCoCo Configuration:**
-```xml
-<execution>
-    <id>jacoco-check</id>
-    <goals>
-        <goal>check</goal>
-    </goals>
-    <configuration>
-        <rules>
-            <rule>
-                <element>BUNDLE</element>
-                <limits>
-                    <limit>
-                        <counter>INSTRUCTION</counter>
-                        <value>COVEREDRATIO</value>
-                        <minimum>0.85</minimum>
-                    </limit>
-                </limits>
-            </rule>
-        </rules>
-    </configuration>
-</execution>
-```
-
-**Running Tests:**
-```bash
-# Run tests with coverage
-./mvnw clean test
-
-# Generate coverage report
-./mvnw jacoco:report
-
-# View report
-open target/site/jacoco/index.html
-```
 
 ---
 
-## 🚀 How to Run
+##  How to Run
 
 ### Prerequisites
 - Java 17 or higher
@@ -432,10 +353,6 @@ open target/site/jacoco/index.html
 
 The application will start on `http://localhost:8080`
 
-### Access Swagger UI
-```
-http://localhost:8080/q/swagger-ui
-```
 
 ### Health Checks
 ```bash
@@ -451,7 +368,7 @@ curl http://localhost:8080/q/health/ready
 
 ---
 
-## 📚 API Documentation
+## API Documentation
 
 ### Warehouse Endpoints
 
@@ -537,215 +454,8 @@ Content-Type: application/json
 }
 ```
 
----
 
-## 🎓 Java Concepts Demonstrated
-
-### 1. **Object-Oriented Programming**
-- Encapsulation
-- Inheritance (exception hierarchy)
-- Polymorphism (interface implementations)
-- Abstraction (ports/interfaces)
-
-### 2. **Functional Programming**
-- Stream API usage
-- Lambda expressions
-- Method references
-- Optional handling
-
-### 3. **Dependency Injection**
-- Constructor injection
-- Field injection
-- CDI (Contexts and Dependency Injection)
-
-### 4. **Event-Driven Architecture**
-- CDI Events
-- Observer pattern
-- Asynchronous processing
-
-### 5. **Transaction Management**
-- `@Transactional` annotations
-- Transaction phases
-- Rollback handling
-
-### 6. **Exception Handling**
-- Custom exception hierarchy
-- Exception mapping
-- Structured error responses
-
-### 7. **Validation**
-- Bean Validation
-- Custom validators
-- Field-level validation
-
-### 8. **Logging**
-- Structured logging
-- Log levels
-- Contextual information
-
-### 9. **Testing**
-- Unit testing
-- Integration testing
-- Mocking
-- Code coverage
-
-### 10. **Design Patterns**
-- Repository Pattern
-- Use Case Pattern
-- Observer Pattern
-- Adapter Pattern
-- Exception Hierarchy Pattern
-
----
-
-## 🔧 Challenges & Solutions
-
-### Challenge 1: Transaction Safety for Legacy System Integration
-
-**Problem:**
-Legacy system was being notified before database commits, risking data inconsistency if transactions rolled back.
-
-**Solution:**
-- Implemented CDI Events with `@Observes(during = TransactionPhase.AFTER_SUCCESS)`
-- Created event classes (`StoreCreatedEvent`, `StoreUpdatedEvent`)
-- Refactored `StoreResource` to fire events instead of direct calls
-- Event handler processes notifications only after successful commits
-
-**Benefits:**
-- Guaranteed data consistency
-- Decoupled legacy system integration
-- Improved error handling
-- Better testability
-
-### Challenge 2: Complex Validation Logic
-
-**Problem:**
-Multiple business rules needed to be enforced for warehouse creation and replacement.
-
-**Solution:**
-- Created dedicated validation methods for each rule
-- Implemented comprehensive exception framework
-- Separated input validation from business rule validation
-- Provided detailed error messages with field-level information
-
-**Benefits:**
-- Clear separation of concerns
-- Easy to maintain and extend
-- Comprehensive error reporting
-- Better user experience
-
-### Challenge 3: Historical Data Preservation
-
-**Problem:**
-Need to track warehouse history while allowing business unit code reuse.
-
-**Solution:**
-- Implemented soft delete pattern
-- Used `archivedAt` timestamp instead of physical deletion
-- Created separate methods for active vs. all warehouses
-- Warehouse replacement reuses business unit codes
-
-**Benefits:**
-- Complete audit trail
-- Historical reporting capability
-- Compliance support
-- Data recovery possibility
-
-### Challenge 4: Code Coverage Requirements
-
-**Problem:**
-Need to achieve 85%+ code coverage while maintaining code quality.
-
-**Solution:**
-- Configured JaCoCo with strict thresholds
-- Comprehensive JavaDoc for better understanding
-- Well-structured code for easier testing
-- Clear separation of concerns
-
-**Benefits:**
-- High confidence in code quality
-- Easier refactoring
-- Better documentation
-- Reduced bugs
-
----
-
-## 📊 Code Statistics
-
-### Files Created: 9
-- Exception classes: 5
-- Event classes: 3
-- Event handler: 1
-
-### Files Modified: 8
-- Location Gateway: 1
-- Store Resource: 1
-- Warehouse Repository: 1
-- Warehouse Use Cases: 3
-- Warehouse REST Resource: 1
-- POM configuration: 1
-
-### Lines of Code Added: ~2,500+
-- Production code: ~2,000
-- JavaDoc documentation: ~500
-
-### Documentation Coverage: 100%
-- All public classes documented
-- All public methods documented
-- Usage examples provided
-- Design patterns explained
-
----
-
-## 🎯 Best Practices Followed
-
-1. ✅ **SOLID Principles**
-2. ✅ **Clean Architecture**
-3. ✅ **Comprehensive Documentation**
-4. ✅ **Exception Handling**
-5. ✅ **Logging**
-6. ✅ **Transaction Management**
-7. ✅ **Validation**
-8. ✅ **Code Coverage (85%+ target)**
-9. ✅ **Separation of Concerns**
-10. ✅ **DRY (Don't Repeat Yourself)**
-
----
-
-## 📝 Future Enhancements
-
-### Potential Improvements:
-1. **AOP for Cross-Cutting Concerns**
-   - Logging aspect
-   - Validation aspect
-   - Performance monitoring aspect
-
-2. **Caching**
-   - Location data caching
-   - Warehouse query caching
-
-3. **Async Processing**
-   - Event processing
-   - Legacy system integration
-
-4. **Metrics & Monitoring**
-   - Prometheus metrics
-   - Performance tracking
-   - Business metrics
-
-5. **CI/CD Pipeline**
-   - Automated testing
-   - Code quality gates
-   - Automated deployment
-
-6. **Bonus Feature: Product-Warehouse-Store Associations**
-   - Association management
-   - Constraint enforcement
-   - Complex queries
-
----
-
-## 👨‍💻 Author
+##  Author
 
 **Warehouse Management System**  
 Version: 1.0  
@@ -753,13 +463,13 @@ Date: 2026-01-23
 
 ---
 
-## 📄 License
+## License
 
 This project is part of the FnCS case study assignment.
 
 ---
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - Quarkus Framework
 - Hibernate ORM
