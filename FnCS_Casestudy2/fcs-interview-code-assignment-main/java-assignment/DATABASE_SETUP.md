@@ -298,22 +298,6 @@ FATAL: database "warehouse_management" does not exist
    quarkus.devservices.enabled=true
    ```
 
-### Issue: Schema Validation Failed
-
-**Symptoms:**
-```
-Schema-validation: missing table [warehouse]
-```
-
-**Solutions:**
-1. In development, use `drop-and-create`:
-   ```properties
-   quarkus.hibernate-orm.database.generation=drop-and-create
-   ```
-
-2. In production, run migrations or create schema manually
-
----
 
 ## Production Deployment
 
@@ -322,22 +306,6 @@ Schema-validation: missing table [warehouse]
 ```sql
 -- Create production database
 CREATE DATABASE warehouse_management;
-
--- Create application user
-CREATE USER warehouse_app WITH PASSWORD 'secure_password_here';
-
--- Grant necessary privileges
-GRANT CONNECT ON DATABASE warehouse_management TO warehouse_app;
-GRANT USAGE ON SCHEMA public TO warehouse_app;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO warehouse_app;
-GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO warehouse_app;
-
--- Set default privileges for future tables
-ALTER DEFAULT PRIVILEGES IN SCHEMA public 
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO warehouse_app;
-
-ALTER DEFAULT PRIVILEGES IN SCHEMA public 
-GRANT USAGE, SELECT ON SEQUENCES TO warehouse_app;
 ```
 
 ### 2. Run Database Migrations
@@ -363,33 +331,6 @@ export QUARKUS_PROFILE=prod
 
 ## Backup and Restore
 
-### Backup Database
-
-```bash
-# Full backup
-pg_dump -h localhost -U postgres warehouse_management > warehouse_backup.sql
-
-# Compressed backup
-pg_dump -h localhost -U postgres warehouse_management | gzip > warehouse_backup.sql.gz
-
-# Docker backup
-docker exec warehouse-postgres pg_dump -U postgres warehouse_management > warehouse_backup.sql
-```
-
-### Restore Database
-
-```bash
-# Restore from backup
-psql -h localhost -U postgres warehouse_management < warehouse_backup.sql
-
-# Restore compressed backup
-gunzip -c warehouse_backup.sql.gz | psql -h localhost -U postgres warehouse_management
-
-# Docker restore
-cat warehouse_backup.sql | docker exec -i warehouse-postgres psql -U postgres warehouse_management
-```
-
----
 
 ## Monitoring
 
@@ -434,48 +375,3 @@ WHERE schemaname = 'public'
 ORDER BY pg_total_relation_size(schemaname||'.'||tablename) DESC;
 ```
 
----
-
-## Security Best Practices
-
-1. **Use Strong Passwords:**
-   - Never use default passwords in production
-   - Use password managers or secret management tools
-
-2. **Limit Privileges:**
-   - Application user should have minimal required privileges
-   - Don't use superuser accounts for applications
-
-3. **Enable SSL/TLS:**
-   ```properties
-   quarkus.datasource.jdbc.url=jdbc:postgresql://host:5432/warehouse_management?ssl=true&sslmode=require
-   ```
-
-4. **Network Security:**
-   - Use private networks for database connections
-   - Configure PostgreSQL `pg_hba.conf` appropriately
-   - Use firewalls to restrict access
-
-5. **Regular Backups:**
-   - Automate daily backups
-   - Test restore procedures regularly
-   - Store backups securely off-site
-
----
-
-## Additional Resources
-
-- [PostgreSQL Documentation](https://www.postgresql.org/docs/)
-- [Quarkus Datasource Guide](https://quarkus.io/guides/datasource)
-- [Hibernate ORM Guide](https://quarkus.io/guides/hibernate-orm)
-- [Docker PostgreSQL Image](https://hub.docker.com/_/postgres)
-
----
-
-## Support
-
-For issues or questions:
-1. Check application logs: `logs/application.log`
-2. Check PostgreSQL logs
-3. Review this documentation
-4. Consult Quarkus and PostgreSQL documentation
