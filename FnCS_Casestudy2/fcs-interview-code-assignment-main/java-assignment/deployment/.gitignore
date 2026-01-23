@@ -1,0 +1,10 @@
+# Add deployment directory to gitignore
+deployment/.env.prod
+deployment/.env.local
+deployment/logs/
+deployment/*.log
+
+# Docker volumes
+postgres_data/
+pgadmin_data/
+app_logs/

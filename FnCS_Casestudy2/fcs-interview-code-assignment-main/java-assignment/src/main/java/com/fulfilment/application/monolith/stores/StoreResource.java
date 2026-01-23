@@ -2,8 +2,11 @@ package com.fulfilment.application.monolith.stores;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fulfilment.application.monolith.stores.events.StoreCreatedEvent;
+import com.fulfilment.application.monolith.stores.events.StoreUpdatedEvent;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.Consumes;
@@ -21,13 +24,60 @@ import jakarta.ws.rs.ext.Provider;
 import java.util.List;
 import org.jboss.logging.Logger;
 
+/**
+ * REST resource for managing Store entities.
+ * 
+ * <p>
+ * This resource provides CRUD operations for stores and ensures that changes
+ * are properly synchronized with the legacy store management system using CDI
+ * events.
+ * </p>
+ * 
+ * <p>
+ * <b>Transaction Safety:</b> All modification operations use CDI events to
+ * ensure
+ * that legacy system notifications happen AFTER the database transaction has
+ * been
+ * successfully committed. This prevents the legacy system from receiving
+ * notifications
+ * about changes that might be rolled back.
+ * </p>
+ * 
+ * <p>
+ * <b>Endpoints:</b>
+ * </p>
+ * <ul>
+ * <li>GET /store - List all stores</li>
+ * <li>GET /store/{id} - Get a single store</li>
+ * <li>POST /store - Create a new store</li>
+ * <li>PUT /store/{id} - Update a store (full update)</li>
+ * <li>PATCH /store/{id} - Update a store (partial update)</li>
+ * <li>DELETE /store/{id} - Delete a store</li>
+ * </ul>
+ * 
+ * @author Warehouse Management System
+ * @version 1.0
+ * @since 2026-01-23
+ */
 @Path("store")
 @ApplicationScoped
 @Produces("application/json")
 @Consumes("application/json")
 public class StoreResource {
 
-  @Inject LegacyStoreManagerGateway legacyStoreManagerGateway;
+  /**
+   * CDI event for store creation.
+   * Fired after successful transaction commit.
+   */
+  @Inject
+  Event<StoreCreatedEvent> storeCreatedEvent;
+
+  /**
+   * CDI event for store updates.
+   * Fired after successful transaction commit.
+   */
+  @Inject
+  Event<StoreUpdatedEvent> storeUpdatedEvent;
 
   private static final Logger LOGGER = Logger.getLogger(StoreResource.class.getName());
 
@@ -46,6 +96,20 @@ public class StoreResource {
     return entity;
   }
 
+  /**
+   * Creates a new store.
+   * 
+   * <p>
+   * After successfully persisting the store to the database and committing the
+   * transaction,
+   * a {@link StoreCreatedEvent} is fired to notify observers (e.g., legacy system
+   * integration).
+   * </p>
+   *
+   * @param store the store to create
+   * @return HTTP 201 Created with the created store
+   * @throws WebApplicationException if ID is set on request (422)
+   */
   @POST
   @Transactional
   public Response create(Store store) {
@@ -55,11 +119,29 @@ public class StoreResource {
 
     store.persist();
 
-    legacyStoreManagerGateway.createStoreOnLegacySystem(store);
+    // Fire event - observers will be notified AFTER transaction commits
+    storeCreatedEvent.fire(new StoreCreatedEvent(store));
+    LOGGER.infof("Store created with ID: %s, event fired for post-commit processing", store.id);
 
     return Response.ok(store).status(201).build();
   }
 
+  /**
+   * Updates an existing store (full update).
+   * 
+   * <p>
+   * After successfully updating the store in the database and committing the
+   * transaction,
+   * a {@link StoreUpdatedEvent} is fired to notify observers (e.g., legacy system
+   * integration).
+   * </p>
+   *
+   * @param id           the ID of the store to update
+   * @param updatedStore the updated store data
+   * @return the updated store entity
+   * @throws WebApplicationException if store name is not set (422) or store not
+   *                                 found (404)
+   */
   @PUT
   @Path("{id}")
   @Transactional
@@ -77,11 +159,29 @@ public class StoreResource {
     entity.name = updatedStore.name;
     entity.quantityProductsInStock = updatedStore.quantityProductsInStock;
 
-    legacyStoreManagerGateway.updateStoreOnLegacySystem(updatedStore);
+    // Fire event - observers will be notified AFTER transaction commits
+    storeUpdatedEvent.fire(new StoreUpdatedEvent(entity));
+    LOGGER.infof("Store updated with ID: %s, event fired for post-commit processing", entity.id);
 
     return entity;
   }
 
+  /**
+   * Partially updates an existing store.
+   * 
+   * <p>
+   * After successfully updating the store in the database and committing the
+   * transaction,
+   * a {@link StoreUpdatedEvent} is fired to notify observers (e.g., legacy system
+   * integration).
+   * </p>
+   *
+   * @param id           the ID of the store to update
+   * @param updatedStore the partial store data
+   * @return the updated store entity
+   * @throws WebApplicationException if store name is not set (422) or store not
+   *                                 found (404)
+   */
   @PATCH
   @Path("{id}")
   @Transactional
@@ -104,7 +204,9 @@ public class StoreResource {
       entity.quantityProductsInStock = updatedStore.quantityProductsInStock;
     }
 
-    legacyStoreManagerGateway.updateStoreOnLegacySystem(updatedStore);
+    // Fire event - observers will be notified AFTER transaction commits
+    storeUpdatedEvent.fire(new StoreUpdatedEvent(entity));
+    LOGGER.infof("Store patched with ID: %s, event fired for post-commit processing", entity.id);
 
     return entity;
   }
@@ -124,7 +226,8 @@ public class StoreResource {
   @Provider
   public static class ErrorMapper implements ExceptionMapper<Exception> {
 
-    @Inject ObjectMapper objectMapper;
+    @Inject
+    ObjectMapper objectMapper;
 
     @Override
     public Response toResponse(Exception exception) {
